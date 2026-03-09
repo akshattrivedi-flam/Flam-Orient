@@ -1,4 +1,3 @@
-import rembg
 import random
 import torch
 import numpy as np
@@ -7,6 +6,17 @@ import PIL
 from typing import Any
 import matplotlib.pyplot as plt
 import io
+
+_rembg_module = None
+
+
+def _get_rembg():
+    global _rembg_module
+    if _rembg_module is None:
+        import rembg
+
+        _rembg_module = rembg
+    return _rembg_module
 
 def resize_foreground(
     image: Image,
@@ -58,6 +68,7 @@ def remove_background(image: Image,
         do_remove = False
     do_remove = do_remove or force
     if do_remove:
+        rembg = _get_rembg()
         image = rembg.remove(image, session=rembg_session, **rembg_kwargs)
     return image
 
@@ -92,8 +103,7 @@ def get_crop_images(img, num=3):
     return cropped_images
 
 def background_preprocess(input_image, do_remove_background):
-
-    rembg_session = rembg.new_session() if do_remove_background else None
+    rembg_session = _get_rembg().new_session() if do_remove_background else None
 
     if do_remove_background:
         input_image = remove_background(input_image, rembg_session)
