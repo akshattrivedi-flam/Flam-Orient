@@ -8,7 +8,12 @@ from inference import *
 from utils import *
 
 from huggingface_hub import hf_hub_download
-ckpt_path = hf_hub_download(repo_id="Viglong/Orient-Anything", filename="ronormsigma1/dino_weight.pt", repo_type="model", cache_dir='./', resume_download=True)
+ckpt_path = hf_hub_download(
+    repo_id="Viglong/Orient-Anything",
+    filename="ronormsigma1/dino_weight.pt",
+    repo_type="model",
+    cache_dir="./",
+)
 print(ckpt_path)
 
 save_path = './'
@@ -54,6 +59,7 @@ def infer_func(img, do_rm_bkg, do_infer_aug):
 server = gr.Interface(
     flagging_mode='never',
     fn=infer_func, 
+    api_name=False,
     inputs=[
         gr.Image(height=512, width=512, label="upload your image"),
         gr.Checkbox(label="Remove Background", value=True),
@@ -69,4 +75,9 @@ server = gr.Interface(
     ]
 )
 
-server.launch()
+try:
+    server.launch(show_api=False)
+except ValueError as exc:
+    if "localhost is not accessible" not in str(exc):
+        raise
+    server.launch(share=True, show_api=False)
